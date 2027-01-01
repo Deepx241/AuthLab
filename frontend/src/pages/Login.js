@@ -4,14 +4,23 @@ import { Link } from 'react-router-dom';
 
 function Login() {
 
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+
     const [showPassword, setShowPassword] = useState(false);
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+
+        console.log("Email:", email);
+        console.log("Password:", password);
+    };
 
     return (
         <div className="authlab-page auth-page">
 
             <div className="container">
 
-                {/* Brand */}
                 <div className="auth-brand">
                     <Link to="/" className="navbar-brand fw-bold fs-4">
                         <span className="brand-icon">A</span>
@@ -19,7 +28,6 @@ function Login() {
                     </Link>
                 </div>
 
-                {/* Login Card */}
                 <div className="auth-card mx-auto">
 
                     <div className="text-center mb-4">
@@ -32,9 +40,8 @@ function Login() {
                         </p>
                     </div>
 
-                    <form>
+                    <form onSubmit={handleSubmit}>
 
-                        {/* Email */}
                         <div className="mb-3">
                             <label htmlFor="email" className="form-label text-light">
                                 Email address
@@ -45,11 +52,12 @@ function Login() {
                                 className="form-control auth-input"
                                 id="email"
                                 placeholder="name@example.com"
-                                autoComplete="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
                             />
                         </div>
 
-                        {/* Password */}
                         <div className="mb-3">
 
                             <div className="d-flex justify-content-between">
@@ -63,12 +71,15 @@ function Login() {
                             </div>
 
                             <div className="password-wrapper">
+
                                 <input
-                                    type={showPassword ? 'text' : 'password'}
+                                    type={showPassword ? "text" : "password"}
                                     className="form-control auth-input"
                                     id="password"
                                     placeholder="Enter your password"
-                                    autoComplete="current-password"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    required
                                 />
 
                                 <button
@@ -76,13 +87,12 @@ function Login() {
                                     className="password-toggle"
                                     onClick={() => setShowPassword(!showPassword)}
                                 >
-                                    {showPassword ? 'Hide' : 'Show'}
+                                    {showPassword ? "Hide" : "Show"}
                                 </button>
-                            </div>
 
+                            </div>
                         </div>
 
-                        {/* Remember me */}
                         <div className="form-check mb-4">
                             <input
                                 className="form-check-input"
@@ -95,8 +105,10 @@ function Login() {
                             </label>
                         </div>
 
-                        {/* Submit */}
-                        <button type="submit" className="btn btn-primary w-100 py-2 fw-semibold">
+                        <button
+                            type="submit"
+                            className="btn btn-primary w-100 py-2 fw-semibold"
+                        >
                             Sign In
                         </button>
 
