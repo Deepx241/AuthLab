@@ -8,12 +8,33 @@ function Login() {
     const [password, setPassword] = useState("");
 
     const [showPassword, setShowPassword] = useState(false);
+    const [message, setMessage] = useState("");
+    const [messageType, setMessageType] = useState("error");
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
+        setMessage("");
 
-        console.log("Email:", email);
-        console.log("Password:", password);
+        setIsSubmitting(true);
+        try {
+            const response = await fetch("http://localhost:5000/api/auth/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: email.trim(), password })
+            });
+            const result = await response.json();
+
+            setMessageType(response.ok ? "success" : "error");
+            setMessage(response.ok
+                ? `Welcome back, ${result.user?.name || "you"}! You are signed in.`
+                : result.message || "We could not sign you in. Please check your details and try again.");
+        } catch {
+            setMessageType("error");
+            setMessage("Could not connect to the server. Please try again.");
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -108,11 +129,21 @@ function Login() {
                         <button
                             type="submit"
                             className="btn btn-primary w-100 py-2 fw-semibold"
+                            disabled={isSubmitting}
                         >
-                            Sign In
+                            {isSubmitting ? "Signing In..." : "Sign In"}
                         </button>
 
                     </form>
+
+                    {message && (
+                        <div
+                            className={`alert ${messageType === "success" ? "alert-success" : "alert-danger"} text-center mt-3 mb-0`}
+                            role={messageType === "success" ? "status" : "alert"}
+                        >
+                            {message}
+                        </div>
+                    )}
 
                     <div className="text-center mt-4">
                         <span className="text-secondary">
