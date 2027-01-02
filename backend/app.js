@@ -1,16 +1,44 @@
-
 const express = require("express");
 const cors = require("cors");
+const session = require("express-session");
+const pgSession = require("connect-pg-simple")(session);
 
+const pool = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 
 const app = express();
 
+// Allow the React frontend to communicate with this backend
+// and receive session cookies.
 app.use(cors({
-    origin: "http://localhost:3000"
+    origin: "http://localhost:3000",
+    credentials: true
 }));
 
 app.use(express.json({ limit: "10kb" }));
+
+// Session configuration
+app.use(session({
+    name: "authlab.sid",
+
+    store: new pgSession({
+        pool: pool,
+        tableName: "user_sessions",
+        createTableIfMissing: true
+    }),
+
+    secret: process.env.SESSION_SECRET,
+
+    resave: false,
+    saveUninitialized: false,
+
+    cookie: {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 1000 * 60 * 60 * 24
+    }
+}));
 
 app.use((req, res, next) => {
     console.log(`${req.method} ${req.url}`);

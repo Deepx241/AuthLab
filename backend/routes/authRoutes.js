@@ -3,16 +3,21 @@ const router = express.Router();
 
 const {
     register,
-    login
+    login,
+    getCurrentUser,
+    logout
 } = require("../controllers/authController");
 
 const validateRegistration = require("../middleware/validateRegistration");
 const validateLogin = require("../middleware/validateLogin");
+const requireAuth = require("../middleware/requireAuth");
 
-// Registration route
+// Public routes
 router.post("/register", validateRegistration, register);
-
-// Login route
 router.post("/login", validateLogin, login);
+
+// Protected routes
+router.get("/me", requireAuth, getCurrentUser);
+router.post("/logout", requireAuth, logout);
 
 module.exports = router;
