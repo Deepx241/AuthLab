@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 const session = require("express-session");
@@ -5,6 +6,7 @@ const pgSession = require("connect-pg-simple")(session);
 
 const pool = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
+const jwtRoutes = require("./routes/jwtRoutes");
 
 const app = express();
 
@@ -40,13 +42,19 @@ app.use(session({
     }
 }));
 
+// Log incoming requests
 app.use((req, res, next) => {
     console.log(`${req.method} ${req.url}`);
     next();
 });
 
+// Session authentication routes
 app.use("/api/auth", authRoutes);
 
+// JWT authentication routes
+app.use("/api/jwt", jwtRoutes);
+
+// Root route
 app.get("/", (req, res) => {
     res.status(200).json({
         message: "AuthLab backend is running!"
