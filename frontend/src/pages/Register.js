@@ -14,6 +14,11 @@ function Register() {
     const [messageType, setMessageType] = useState('error');
     const [isSubmitting, setIsSubmitting] = useState(false);
 
+    const startGoogleSignIn = () => {
+        const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+        window.location.assign(`${apiUrl.replace(/\/$/, '')}/api/auth/google`);
+    };
+
     const handleSubmit = async (event) => {
         event.preventDefault();
         setMessage('');
@@ -209,6 +214,21 @@ function Register() {
                         </button>
 
                     </form>
+
+                    <div className="d-flex align-items-center gap-3 my-4 text-secondary" aria-hidden="true">
+                        <hr className="flex-grow-1" />
+                        <span>or</span>
+                        <hr className="flex-grow-1" />
+                    </div>
+
+                    <button
+                        type="button"
+                        className="btn btn-outline-light w-100 py-2 fw-semibold"
+                        onClick={startGoogleSignIn}
+                    >
+                        <span className="me-2" aria-hidden="true">G</span>
+                        Continue with Google
+                    </button>
 
                     {message && (
                         <div
