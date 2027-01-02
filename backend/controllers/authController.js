@@ -1,4 +1,3 @@
-
 const pool = require("../config/db");
 
 const {
@@ -11,7 +10,6 @@ const register = async (req, res) => {
     try {
         const { name, email, password } = req.body;
 
-        // Basic backend validation
         if (!name || !email || !password) {
             return res.status(400).json({
                 success: false,
@@ -37,7 +35,6 @@ const register = async (req, res) => {
             });
         }
 
-        // Check if user already exists
         const existingUser = await pool.query(
             "SELECT id FROM users WHERE email = $1",
             [normalizedEmail]
@@ -50,10 +47,8 @@ const register = async (req, res) => {
             });
         }
 
-        // Hash password
         const passwordHash = await hashPassword(password);
 
-        // Insert user into PostgreSQL
         const result = await pool.query(
             `INSERT INTO users (name, email, password_hash)
              VALUES ($1, $2, $3)
@@ -99,7 +94,6 @@ const login = async (req, res) => {
 
         const normalizedEmail = email.trim().toLowerCase();
 
-        // Find user
         const result = await pool.query(
             `SELECT id, name, email, password_hash
              FROM users
@@ -116,7 +110,6 @@ const login = async (req, res) => {
 
         const user = result.rows[0];
 
-        // Verify submitted password
         const passwordMatches = await comparePassword(
             password,
             user.password_hash
@@ -129,14 +122,42 @@ const login = async (req, res) => {
             });
         }
 
-        return res.status(200).json({
-            success: true,
-            message: "Login successful.",
-            user: {
+        // Regenerate the session ID after successful authentication.
+        // This helps protect against session fixation.
+        req.session.regenerate((error) => {
+            if (error) {
+                console.error("Session regeneration error:", error.message);
+
+                return res.status(500).json({
+                    success: false,
+                    message: "Could not create a login session."
+                });
+            }
+
+            // Store only the necessary user information in the session.
+            req.session.user = {
                 id: user.id,
                 name: user.name,
                 email: user.email
-            }
+            };
+
+            // Save the session before responding to the frontend.
+            req.session.save((saveError) => {
+                if (saveError) {
+                    console.error("Session save error:", saveError.message);
+
+                    return res.status(500).json({
+                        success: false,
+                        message: "Could not save your login session."
+                    });
+                }
+
+                return res.status(200).json({
+                    success: true,
+                    message: "Login successful.",
+                    user: req.session.user
+                });
+            });
         });
 
     } catch (error) {
@@ -149,7 +170,47 @@ const login = async (req, res) => {
     }
 };
 
+
+// GET CURRENT USER
+const getCurrentUser = (req, res) => {
+    return res.status(200).json({
+        success: true,
+        user: req.user
+    });
+};
+
+
+// LOGOUT
+const logout = (req, res) => {
+
+    req.session.destroy((error) => {
+        if (error) {
+            console.error("Logout error:", error.message);
+
+            return res.status(500).json({
+                success: false,
+                message: "Could not log out."
+            });
+        }
+
+        res.clearCookie("authlab.sid", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/"
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Logged out successfully."
+        });
+    });
+};
+
+
 module.exports = {
     register,
-    login
+    login,
+    getCurrentUser,
+    logout
 };
