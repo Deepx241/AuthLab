@@ -1,10 +1,16 @@
 
-import React from 'react';
-import { BrowserRouter, Switch, Route, Redirect } from 'react-router-dom';
+import React from "react";
+import {
+    BrowserRouter,
+    Switch,
+    Route,
+    Redirect
+} from "react-router-dom";
 
-import Landing from './pages/Landing';
-import Login from './pages/Login';
-import Register from './pages/Register';
+import Landing from "./pages/Landing";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Dashboard from "./pages/Dashboard";
 
 function App() {
     return (
@@ -17,7 +23,8 @@ function App() {
 
                 <Route exact path="/register" component={Register} />
 
-                {/* Redirect unknown URLs to Landing */}
+                <Route exact path="/dashboard" component={Dashboard} />
+
                 <Redirect to="/" />
 
             </Switch>
@@ -26,4 +33,3 @@ function App() {
 }
 
 export default App;
-                                 

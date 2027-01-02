@@ -10,10 +10,11 @@ const jwtRoutes = require("./routes/jwtRoutes");
 
 const app = express();
 
-// Allow the React frontend to communicate with this backend
-// and receive session cookies.
+const frontendOrigin = (process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/$/, "");
+
+// Allow the React frontend to communicate with this backend and receive session cookies.
 app.use(cors({
-    origin: "http://localhost:3000",
+    origin: frontendOrigin,
     credentials: true
 }));
 
